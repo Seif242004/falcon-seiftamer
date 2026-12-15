@@ -17,6 +17,11 @@ import { getDir } from "src/lib/dir";
 import { setRequestLocale } from "next-intl/server";
 import { getBaseUrl } from "src/lib/utils";
 
+// ISR: serve the cached page, regenerate it in the background
+// at most once an hour after a request (3600 s). Fresh content arrives on demand:
+// the webhook calls src/app/api/revalidate/route.ts after a change.
+export const revalidate = 3600;
+
 type PageProps = {
   params: Promise<{
     site: string;

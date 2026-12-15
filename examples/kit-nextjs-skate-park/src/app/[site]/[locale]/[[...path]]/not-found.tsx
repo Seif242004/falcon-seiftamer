@@ -5,19 +5,18 @@ import scConfig from "sitecore.config";
 import Layout from "src/Layout";
 import Providers from "src/Providers";
 import { NextIntlClientProvider } from "next-intl";
-import { headers } from "next/headers";
 import HtmlLangDir from "src/components/HtmlLangDir";
 import { getDir } from "src/lib/dir";
 
 export default async function NotFound() {
+  // Next renders a segment's not-found.tsx on the server together with every page of that
+  // segment, not only on a real 404. Pages are cached with ISR (revalidate in page.tsx), and
+  // headers() is not allowed in a cached render ("Page changed from static to dynamic at
+  // runtime, reason: headers"), so the locale can't come from the request headers here.
+  // Use the SDK's cached page params and fall back to the site's defaults.
   const cached = getCachedPageParams();
-  // The page cache is empty when Next renders this boundary, so fall back to the
-  // request headers the Sitecore proxy sets: x-sc-locale ("ar-EG") and
-  // x-sc-rewrite ("/<site>/<locale>/<path>"). Without this the 404 page is always English.
-  const h = await headers();
-  const rewriteSite = h.get("x-sc-rewrite")?.split("/")[1];
-  const site = cached.site || rewriteSite;
-  const locale = cached.locale || h.get("x-sc-locale") || undefined;
+  const site = cached.site;
+  const locale = cached.locale || undefined;
 
   try {
     const page = await client.getErrorPage(ErrorPage.NotFound, {
